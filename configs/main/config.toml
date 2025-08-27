@@ -1,0 +1,38 @@
+[server.http.test]
+host = "127.0.0.1"
+port = 9001
+
+[server.grpc.test]
+host = "127.0.0.1"
+port = 9002
+
+[server.governor.test]
+host = "0.0.0.0"
+port = 9003
+
+[http.test]
+addr  = "http://127.0.0.1:9001" # 开启后并加上export EGO_DEBUG=true，可以看到每次http请求，配置名、地址、耗时、请求数据、响应数据
+debug = true
+
+[grpc.test]
+debug = true             # 开启后并加上export EGO_DEBUG=true，可以看到每次grpc请求，配置名、地址、耗时、请求数据、响应数据
+addr  = "127.0.0.1:9002"
+
+[mysql.test]
+debug = true                                                                                                                  # ego重写gorm debug，打开后可以看到，配置名、代码执行行号、地址、耗时、请求数据、响应数据
+dsn   = "root:root@tcp(127.0.0.1:3306)/hello?charset=utf8&parseTime=True&loc=Local&readTimeout=1s&timeout=1s&writeTimeout=3s"
+
+# 常用的stub单实例配置示例
+[redis.test.stub]
+debug = true             # ego增加redis debug，打开后可以看到，配置名、地址、耗时、请求数据、响应数据
+mode  = "stub"           # 默认为stub单实例模式，可选"stub|cluster|sentinel"
+addr  = "127.0.0.1:6379"
+
+# trace配置
+[trace]
+ServiceName = "ego-test"
+OtelType    = "otlp"
+Fraction    = 1.00
+
+[trace.otlp]
+Endpoint = "127.0.0.1:4317"

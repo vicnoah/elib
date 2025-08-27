@@ -1,0 +1,108 @@
+kind: pipeline
+type: docker
+name: default
+
+trigger:
+  branch:
+    - main
+
+workspace:
+  path: /builder
+
+steps:
+  - name: fetch
+    image: alpine/git
+
+    commands:
+      - git fetch --tags
+
+  - name: test
+    image: golang:1.19.1-bullseye
+    volumes:
+    - name: buf
+      path: /root/.cache/buf
+    depends_on:
+      - fetch
+    pull: if-not-exists
+    environment:
+      GO111MODULE: "on"
+      # GOPROXY: "https://goproxy.vectec.io"
+      GOPROXY: "https://goproxy.cn"
+      GONOPROXY: "*.vectec.io"
+      GONOSUMDB: "*.vectec.io"
+      GOPRIVATE: "*.vectec.io"
+    commands:
+      - sed -i 's/deb.debian.org/mirrors.ustc.edu.cn/g' /etc/apt/sources.list
+      - apt update && apt install -y gcc g++ make unzip
+      - wget -q https://archive-1256457449.cos.ap-chengdu.myqcloud.com/mirrors/protoc/protoc-3.20.0-linux-x86_64.zip -O protoc.zip -O protoc.zip && unzip protoc.zip -d /usr/local && rm protoc.zip
+      # - echo -n "machine git.vectec.io login vector password vector-china.cn123" > ~/.netrc
+      # - TAG=$(git describe --tags --abbrev=0)
+      # - echo -n "latest,$TAG" > .tags
+      # - cat .tags
+      - make install && make gen && make build.alpine && mv vectorapp cmd/main/vectorapp
+
+  - name: build-apps-app
+    image: plugins/docker
+    depends_on:
+      - test
+    pull: if-not-exists
+    settings:
+      context: cmd/main
+      username:
+        from_secret: harbor_username
+      password:
+        from_secret: harbor_password
+
+      repo: harbor.vectec.io/simtec/app
+      registry: harbor.vectec.io
+      dockerfile: cmd/main/Dockerfile
+      mirror: https://harbor.vectec.io
+
+  - name: deploy
+    image: appleboy/drone-ssh
+    depends_on:
+      - build-apps-app
+    settings:
+      host:
+        from_secret: deploy-ssh-host
+      username:
+        from_secret: deploy-ssh-user
+      password:
+        from_secret: deploy-ssh-password
+      port:
+        from_secret: deploy-ssh-port
+      script:
+        from_secret: ks_script
+
+  - name: dingtalk
+    image: lddsb/drone-dingtalk-message
+    depends_on:
+      - deploy
+    settings:
+      token:
+        from_secret: dingtalk_token
+      type: markdown
+      message_color: true
+      sha_link: true
+    when:
+      status:
+        - success
+        - failure
+
+    # - name: release
+    #   image: golang
+    #   environment:
+    #     GITHUB_TOKEN:
+    #       from_secret: github_token
+    #   volumes:
+    #     - name: deps
+    #       path: /go
+    #   commands:
+    #     - curl -sL https://git.io/goreleaser | bash
+    #   when:
+    #     event: tag
+
+volumes:
+  - name: buf
+    host:
+      path: /home/vector/drone/cache/buf

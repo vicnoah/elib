@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package ecode.v1;
+
+// @plugins=protoc-gen-go-errors
+// Error 错误
+enum Error {
+  // @code=INTERNAL 内部服务错误
+  ERROR_UNSPECIFIED = 0;
+  // @code=UNKNOWN 请求失败
+  ERROR_FAILED = 1;
+  // @code=UNKNOWN 请求错误
+  ERROR_REQUEST = 2;
+  // @code=UNKNOWN 未认证
+  ERROR_UNAUTHENTICATED = 3;
+  // @code=UNKNOWN 权限不足
+  ERROR_ACCESS_DENIED = 4;
+  // @code=UNKNOWN 未找到
+  ERROR_NOT_FOUND = 5;
+  // @code=INTERNAL 不支持的方法
+  ERROR_METHOD_NOT_ALLOWED = 6;
+  // @code=UNKNOWN 冲突
+  ERROR_CONFLICT = 7;
+  // @code=INTERNAL 服务器错误
+  ERROR_SERVER = 8;
+  // @code=INTERNAL 服务不可用
+  ERROR_SERVER_UNAVAILABLE = 9;
+  // @code=UNKNOWN 超时
+  ERROR_TIMEOUT = 10;
+  // @code=UNKNOWN 限流控制
+  ERROR_LIMIT_EXCEEDED = 11;
+  // @code=UNKNOWN 上传文件不存在
+  ERROR_FILE_NOT_EXISTS = 12;
+  // @code=UNKNOWN 上传文件太大
+  ERROR_FILE_TOO_LARGE = 13;
+  // @code=UNKNOWN 上传文件类型不允许
+  ERROR_FILE_TYPE_NOT_ALLOWED = 14;
+  // @code=UNKNOWN 上传文件过多
+  ERROR_FILE_TOO_MANY = 15;
+  // @code=UNKNOWN 登录失败次数过多
+  ERROR_LOGIN_FAILED_TOO_MANY = 16;
+  // @code=UNKNOWN 密码太弱
+  ERROR_PASSWORD_TOO_WEAK = 17;
+  // @code=UNKNOWN 用户名或密码错误
+  ERROR_USERNAME_OR_PASSWORD_ERROR = 18;
+  // @code=UNKNOWN 被锁定
+  ERROR_TARGET_BLOCKED = 19;
+  // @code=UNKNOWN 用户已存在
+  ERROR_USER_DUPLICATE = 20;
+  // @code=UNKNOWN 被降级
+  ERROR_DEGRADE = 21;
+  // @code=UNKNOWN RPC客户端不可用
+  ERROR_RPC_NO_CLIENT = 22;
+  // @code=UNKNOWN RPC客户端未授权
+  ERROR_RPC_NO_AUTH = 23;
+  // @code=UNKNOWN 数据库id获取错误
+  ERROR_ID = 24;
+  // @code=UNKNOWN 数据库执行错误
+  ERROR_DB_EXEC = 25;
+  // @code=UNKNOWN 数据为空
+  ERROR_DB_RECORD_NOT_FOUND = 26;
+  // @code=UNKNOWN 文件地址非相对地址
+  ERROR_FILE_URL_NOT_ABSOLUTE = 27;
+  // @code=UNKNOWN 登录过期
+  ERROR_LOGIN_EXPIRED = 28;
+  // @code=UNKNOWN 换登令牌过期
+  ERROR_REFRESH_TUNKNOWNEN_EXPIRED = 29;
+  // @code=UNKNOWN 未登录
+  ERROR_NOT_LOGIN = 30;
+}
